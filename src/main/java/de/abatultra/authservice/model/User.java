@@ -30,17 +30,12 @@ public class User {
     @Column(name = "password_hash", nullable =false, length = 100)
     private String passwordHash;
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 30)
-    private Set<Role> roles = new HashSet<>();
+    private Role role = Role.USER;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
-    public void addRole(Role role){
-        roles.add(role);
-    }
 
 }

@@ -11,7 +11,7 @@ public record UserInfoDTO(
         UUID id,
         String username,
         String email,
-        Set<Role> roles,
+        Role role,
         Instant createdAt
 ) {
 
@@ -20,7 +20,7 @@ public record UserInfoDTO(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
-                user.getRoles(),
+                user.getRole(),
                 user.getCreatedAt()
         );
     }
