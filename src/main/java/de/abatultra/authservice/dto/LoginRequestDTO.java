@@ -8,4 +8,9 @@ public record LoginRequestDTO (
         String usernameOrEmail,
         @NotBlank(message = "Password is required")
         String password
-) { }
+) {
+        @Override
+        public String toString() {
+                return "LoginRequestDTO[username/email=" + usernameOrEmail + ", password=***]";
+        }
+}
