@@ -1,8 +1,11 @@
 package de.abatultra.authservice.service;
 
+import de.abatultra.authservice.dto.UserInfoDTO;
 import de.abatultra.authservice.exception.UserAlreadyExistsException;
+import de.abatultra.authservice.model.Role;
 import de.abatultra.authservice.model.User;
 import de.abatultra.authservice.repository.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,10 +18,12 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String dummyHash;
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.dummyHash = passwordEncoder.encode("not-a-real-password");
     }
 
     @Transactional(readOnly = true)
@@ -37,7 +42,7 @@ public class UserService {
     }
 
     @Transactional
-    public User createUser(String username, String email, String password) {
+    public UserInfoDTO createUser(String username, String email, String password) {
 
         if (userRepository.existsByUsernameIgnoreCase(username)) {
             throw new UserAlreadyExistsException("Username already exists: " + username);
@@ -52,12 +57,20 @@ public class UserService {
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(password));
-        return userRepository.save(user);
+        user.setRole(Role.USER); // Default role for new users
+
+        try {
+            return UserInfoDTO.from(userRepository.saveAndFlush(user));
+        } catch (DataIntegrityViolationException e) {  // gleichzeitige Registrierung
+            throw new UserAlreadyExistsException("Username or email is already in use");
+        }
 
     }
 
     public boolean matchesPassword(User user, String rawPassword) {
-        return passwordEncoder.matches(rawPassword, user.getPasswordHash());
+        String hash = (user == null) ? dummyHash : user.getPasswordHash();
+        boolean matches = passwordEncoder.matches(rawPassword == null ? "" : rawPassword, hash);
+        return user != null && matches;
     }
 
 
