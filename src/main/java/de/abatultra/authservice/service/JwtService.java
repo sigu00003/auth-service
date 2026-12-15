@@ -12,6 +12,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.UUID;
 
+/**
+ * Service for generating and validating JWT tokens.
+ * Uses RSA keys provided by JwtKeyProvider.
+ */
+
 @Service
 public class JwtService {
 

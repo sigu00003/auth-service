@@ -13,6 +13,11 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 
+/**
+ * Provides RSA keys for signing and verifying JWT tokens.
+ * Keys can be loaded from PEM files or generated as ephemeral keys.
+ */
+
 @Slf4j
 @Component
 public class JwtKeyProvider {
@@ -71,6 +76,11 @@ public class JwtKeyProvider {
     public RSAPrivateKey privateKey() { return privateKey; }
     public RSAPublicKey publicKey() { return publicKey; }
     public String keyId() { return keyId; }
+
+
+
+
+    // Helper method to read a PEM file and return the decoded bytes, stripping the header/footer and whitespace.
 
     // Read a PEM file and return the decoded bytes, stripping the header/footer and whitespace.
     private static byte[] readPem(String path) throws java.io.IOException {
