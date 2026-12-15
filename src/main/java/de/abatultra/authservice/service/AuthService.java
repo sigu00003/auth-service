@@ -8,7 +8,7 @@ import de.abatultra.authservice.exception.InvalidCredentialsException;
 import de.abatultra.authservice.model.User;
 import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.oauth2.jwt.JwtException;
+import io.jsonwebtoken.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +27,6 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    @Transactional
     public UserInfoDTO registerUser (RegisterRequestDTO registerRequestDTO) {
         return userService.createUser(registerRequestDTO.username().trim(),
                 registerRequestDTO.email().trim().toLowerCase(), registerRequestDTO.password());
