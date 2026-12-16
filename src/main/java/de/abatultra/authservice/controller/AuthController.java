@@ -7,6 +7,8 @@ import de.abatultra.authservice.dto.UserInfoDTO;
 import de.abatultra.authservice.exception.InvalidCredentialsException;
 import de.abatultra.authservice.service.AuthService;
 import de.abatultra.authservice.service.VerifiedIdentity;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
+@RequestMapping("/api/v1/auth")
+@Tag(name="Authentication")
 public class AuthController {
 
     private final AuthService authService;
@@ -25,17 +29,33 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserInfoDTO> register (@RequestBody RegisterRequestDTO request) {
+    public ResponseEntity<UserInfoDTO> register (@Valid @RequestBody RegisterRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.registerUser(request));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> login (@RequestBody LoginRequestDTO request) {
+    public ResponseEntity<AuthResponseDTO> login (@Valid @RequestBody LoginRequestDTO request) {
         return ResponseEntity.ok(authService.login(request));
     }
 
 
 
+    @RequestMapping("/verify")
+    public ResponseEntity<Void> verify(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+
+        Optional<VerifiedIdentity> result = authService.verify(authorization);
+
+        if (result.isPresent()) {
+            VerifiedIdentity id = result.get();
+            return ResponseEntity.ok()
+                    .header("X-Auth-User", id.userId())
+                    .header("X-Auth-Role", id.role())
+                    .build();
+        } else {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+    }
 
 
 
