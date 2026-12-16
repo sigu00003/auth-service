@@ -1,14 +1,16 @@
 package de.abatultra.authservice.controller;
 
+import de.abatultra.authservice.dto.AuthResponseDTO;
+import de.abatultra.authservice.dto.LoginRequestDTO;
+import de.abatultra.authservice.dto.RegisterRequestDTO;
 import de.abatultra.authservice.dto.UserInfoDTO;
 import de.abatultra.authservice.exception.InvalidCredentialsException;
 import de.abatultra.authservice.service.AuthService;
 import de.abatultra.authservice.service.VerifiedIdentity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +22,16 @@ public class AuthController {
 
     public AuthController(AuthService authService) {
         this.authService = authService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<UserInfoDTO> register (@RequestBody RegisterRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registerUser(request));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponseDTO> login (@RequestBody LoginRequestDTO request) {
+        return ResponseEntity.ok(authService.login(request));
     }
 
 
