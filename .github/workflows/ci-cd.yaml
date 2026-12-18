@@ -67,7 +67,7 @@ jobs:
         run: kubectl apply -f k8s/ -n ship
       - name: Restart deployment
         run: |
-          kubectl set image deployment/auth-service auth-service=${{ vars.DOCKERHUB_REPO }}:${{ github.sha }} -n ship
+          kubectl rollout restart deployment/auth-service -n ship
           kubectl rollout status deployment/auth-service -n ship --timeout=180s
       - name: Smoke test
         run: |
