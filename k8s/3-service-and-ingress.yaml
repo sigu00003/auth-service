@@ -47,5 +47,19 @@ spec:
         - name: svc-auth-ship
           namespace: ship
           port: 80
+    - kind: Rule
+      match: >-
+        Host(`ship.edu.smef.io`) &&
+        (PathPrefix(`/auth/swagger-ui`) ||
+        PathPrefix(`/auth/v3/api-docs`))
+      middlewares:
+        - name: routing-ship-basic-auth
+          namespace: ship
+        - name: auth-strip-prefix
+          namespace: ship
+      services:
+        - name: svc-auth-ship
+          namespace: ship
+          port: 80
   tls:
     certResolver: default
