@@ -1,6 +1,7 @@
 package de.abatultra.authservice.controller;
 
 import de.abatultra.authservice.config.JwtKeyProvider;
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -12,10 +13,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Controller that exposes the JSON Web Key Set (JWKS) endpoint for clients
- * to retrieve the public key used for JWT verification.
+ * Exposes the public signing key as a JWKS document.
+ * Not used by the gateway (ForwardAuth verifies tokens via /verify),
+ * Lets other services validate tokens locally without calling the auth service
  */
 
+@Hidden
 @RestController
 public class JwksController {
 
@@ -40,4 +43,10 @@ public class JwksController {
         }
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
+
+
+    // ====================================
+    //        WENN NOCH ZEIT DA IST
+    // ====================================
+
 }

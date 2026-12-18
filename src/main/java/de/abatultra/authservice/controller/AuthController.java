@@ -7,6 +7,8 @@ import de.abatultra.authservice.dto.UserInfoDTO;
 import de.abatultra.authservice.exception.InvalidCredentialsException;
 import de.abatultra.authservice.service.AuthService;
 import de.abatultra.authservice.service.VerifiedIdentity;
+import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -40,6 +42,7 @@ public class AuthController {
 
 
 
+    @Hidden
     @RequestMapping("/verify")
     public ResponseEntity<Void> verify(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
@@ -59,6 +62,7 @@ public class AuthController {
 
 
 
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/me")
     public ResponseEntity<UserInfoDTO> getCurrentUser
             //required=false because without -> 400 (when required=true)
